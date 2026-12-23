@@ -29,16 +29,16 @@
 
 .theme-toggle {
   padding: 8px 12px;
-  border: 1px solid var(--surface);
+  border: 1px solid var(--surface0);
   border-radius: 8px;
   background: transparent;
-  color: var(--subtext);
+  color: var(--subtext0);
   font-size: 13px;
   transition: border-color 150ms ease, color 150ms ease;
 }
 
 .theme-toggle:hover {
-  border-color: var(--overlay);
+  border-color: var(--overlay0);
   color: var(--text);
 }
 
@@ -64,7 +64,7 @@
   width: 100%;
   min-width: 0;
   padding: 12px 14px;
-  border: 1px solid var(--surface);
+  border: 1px solid var(--surface0);
   border-radius: 8px;
   background: var(--mantle);
   color: var(--text);
@@ -73,7 +73,7 @@
 }
 
 .form-fields input::placeholder {
-  color: var(--overlay);
+  color: var(--overlay0);
 }
 
 .form-fields input:focus {
@@ -126,14 +126,14 @@
   place-items: center;
   border-radius: 6px;
   background: var(--mantle);
-  color: var(--subtext);
+  color: var(--subtext0);
   font-size: 11px;
   font-weight: 650;
 }
 
 .bookmark-list {
   margin-top: 18px;
-  border-top: 1px solid var(--surface);
+  border-top: 1px solid var(--surface0);
 }
 
 .bookmark {
@@ -142,7 +142,6 @@
   justify-content: space-between;
   gap: 16px;
   padding: 17px 2px;
-  border-bottom: 1px solid var(--surface);
 }
 
 .bookmark-info {
@@ -168,7 +167,7 @@
 .bookmark-url {
   margin: 5px 0 0;
   overflow: hidden;
-  color: var(--subtext);
+  color: var(--subtext0);
   font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -176,14 +175,14 @@
 
 .bookmark-date {
   flex-shrink: 0;
-  color: var(--overlay);
+  color: var(--overlay0);
   font-size: 11px;
 }
 
 .empty-state {
   margin-top: 18px;
   padding: 32px 16px;
-  border: 1px dashed var(--surface);
+  border: 1px dashed var(--surface0);
   border-radius: 8px;
   text-align: center;
 }
@@ -196,18 +195,8 @@
 
 .empty-state span,
 .muted {
-  color: var(--subtext);
+  color: var(--subtext0);
   font-size: 13px;
-}
-
-.footer {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding-top: 20px;
-  border-top: 1px solid var(--surface);
-  color: var(--overlay);
-  font-size: 11px;
 }
 
 @media (max-width: 480px) {
@@ -226,9 +215,5 @@
 
   .bookmark-date {
     padding-top: 2px;
-  }
-
-  .footer {
-    flex-direction: column;
   }
 }

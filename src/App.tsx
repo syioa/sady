@@ -1,7 +1,10 @@
 import { createSignal, For, onSettled, Show } from "solid-js";
 import type { Bookmark } from "./db";
 import { addBookmark, getBookmarks } from "./db";
+
 import BookmarkForm from "./components/BookmarkForm";
+import ThemeToggle from "./components/ThemeToggle/theme_toggle";
+
 import "./App.css";
 
 type Theme = "latte" | "macchiato";
@@ -102,14 +105,7 @@ export default function App() {
           sady<span>.</span>
         </a>
 
-        <button
-          class="theme-toggle"
-          type="button"
-          onClick={toggleTheme}
-          aria-label={`Switch to ${theme() === "latte" ? "dark" : "light"} theme`}
-        >
-          {theme() === "latte" ? "Dark mode" : "Light mode"}
-        </button>
+        <ThemeToggle theme={theme} toggleTheme={toggleTheme} />
       </header>
 
       <section class="add-section">
@@ -169,11 +165,6 @@ export default function App() {
           </Show>
         </Show>
       </section>
-
-      <footer class="footer">
-        <span>Made to remember.</span>
-        <span>Stored locally on your device.</span>
-      </footer>
     </main>
   );
 }
