@@ -9,7 +9,7 @@
   color: var(--text);
   background: transparent;
   border: 1px solid var(--surface1);
-  border-radius: 8px;
+  border-radius: var(--radius);
   cursor: pointer;
   transition: background 150ms ease, color 150ms ease;
 }
