@@ -1,10 +1,10 @@
-import { createSignal, createEffect, For, onSettled, Show } from "solid-js";
-import type { Bookmark } from "./db";
-import { addBookmark, getBookmarks } from "./db";
+import { createEffect, createSignal, For, onSettled, Show } from "solid-js";
 
+import AppearanceSettings from "./components/AppearanceSettings/appearance_settings";
 import BookmarkForm from "./components/BookmarkForm";
 import ThemeToggle from "./components/ThemeToggle/theme_toggle";
-import AppearanceSettings from "./components/AppearanceSettings/appearance_settings";
+import type { Bookmark } from "./db";
+import { addBookmark, getBookmarks } from "./db";
 
 import "./App.css";
 
@@ -91,8 +91,7 @@ export default function App() {
   }
 
   function toggleTheme() {
-    const nextTheme: Theme =
-      theme() === "latte" ? "macchiato" : "latte";
+    const nextTheme: Theme = theme() === "latte" ? "macchiato" : "latte";
 
     setTheme(nextTheme);
     localStorage.setItem("sady-theme", nextTheme);
@@ -101,31 +100,41 @@ export default function App() {
 
   /// AppearanceSettings
   type Accent =
-  | "rosewater" | "flamingo" | "pink" | "mauve"
-  | "red" | "maroon" | "peach" | "yellow"
-  | "green" | "teal" | "sky" | "sapphire"
-  | "blue" | "lavender";
+    | "rosewater"
+    | "flamingo"
+    | "pink"
+    | "mauve"
+    | "red"
+    | "maroon"
+    | "peach"
+    | "yellow"
+    | "green"
+    | "teal"
+    | "sky"
+    | "sapphire"
+    | "blue"
+    | "lavender";
 
-const storedRadius = localStorage.getItem("sady-radius");
+  const storedRadius = localStorage.getItem("sady-radius");
 
-const [radius, setRadius] = createSignal(
-  storedRadius === null ? 8 : Number(storedRadius),
-);
+  const [radius, setRadius] = createSignal(
+    storedRadius === null ? 8 : Number(storedRadius),
+  );
 
-const [accent, setAccent] = createSignal<Accent>(
-  (localStorage.getItem("sady-accent") as Accent) || "blue"
-);
+  const [accent, setAccent] = createSignal<Accent>(
+    (localStorage.getItem("sady-accent") as Accent) || "blue",
+  );
 
-createEffect(
-  () => ({ radius: radius(), accent: accent() }),
-  ({ radius: r, accent: a }) => {
-    document.documentElement.style.setProperty("--radius", `${r}px`);
-    document.documentElement.dataset.accent = a;
+  createEffect(
+    () => ({ radius: radius(), accent: accent() }),
+    ({ radius: r, accent: a }) => {
+      document.documentElement.style.setProperty("--radius", `${r}px`);
+      document.documentElement.dataset.accent = a;
 
-    localStorage.setItem("sady-radius", String(r));
-    localStorage.setItem("sady-accent", a);
-  },
-);
+      localStorage.setItem("sady-radius", String(r));
+      localStorage.setItem("sady-accent", a);
+    },
+  );
 
   return (
     <main class="app">
@@ -135,16 +144,15 @@ createEffect(
         </a>
 
         <div class="header-actions">
+          <ThemeToggle theme={theme} toggleTheme={toggleTheme} />
 
-        <ThemeToggle theme={theme} toggleTheme={toggleTheme} />
-
-  <AppearanceSettings
-    radius={radius}
-    setRadius={setRadius}
-    accent={accent}
-    setAccent={setAccent}
-  />
-</div>
+          <AppearanceSettings
+            radius={radius}
+            setRadius={setRadius}
+            accent={accent}
+            setAccent={setAccent}
+          />
+        </div>
       </header>
 
       <section class="add-section">
@@ -158,7 +166,10 @@ createEffect(
           <span class="bookmark-count">{bookmarks().length}</span>
         </div>
 
-        <Show when={!loading()} fallback={<p class="muted">Loading bookmarks...</p>}>
+        <Show
+          when={!loading()}
+          fallback={<p class="muted">Loading bookmarks...</p>}
+        >
           <Show
             when={!loadError()}
             fallback={<p class="form-error">{loadError()}</p>}
@@ -192,7 +203,10 @@ createEffect(
                           <p class="bookmark-url">{hostname}</p>
                         </div>
 
-                        <time class="bookmark-date" datetime={new Date(bookmark.createdAt).toISOString()}>
+                        <time
+                          class="bookmark-date"
+                          datetime={new Date(bookmark.createdAt).toISOString()}
+                        >
                           {formatDate(bookmark.createdAt)}
                         </time>
                       </article>

@@ -1,0 +1,6 @@
+[fmt]
+tabWidth = 2
+sortImports = true
+ignorePatterns = ["cog.toml", "README.md"]
+# printWidth = 100
+# semi = false

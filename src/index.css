@@ -12,39 +12,39 @@
   /* Catppuccin Latte */
   /* --- Accent Colors --- */
   --rosewater: #dc8a78;
-  --flamingo:  #dd7878;
-  --pink:      #ea76cb;
-  --mauve:     #8839ef;
-  --red:       #d20f39;
-  --maroon:    #e64553;
-  --peach:     #fe640b;
-  --yellow:    #df8e1d;
-  --green:     #40a02b;
-  --teal:      #179299;
-  --sky:       #04a5e5;
-  --sapphire:  #209fb5;
-  --blue:      #1e66f5;
-  --lavender:  #7287fd;
+  --flamingo: #dd7878;
+  --pink: #ea76cb;
+  --mauve: #8839ef;
+  --red: #d20f39;
+  --maroon: #e64553;
+  --peach: #fe640b;
+  --yellow: #df8e1d;
+  --green: #40a02b;
+  --teal: #179299;
+  --sky: #04a5e5;
+  --sapphire: #209fb5;
+  --blue: #1e66f5;
+  --lavender: #7287fd;
 
   /* --- Text --- */
-  --text:      #4c4f69;
-  --subtext1:  #5c5f77;
-  --subtext0:  #6c6f85;
+  --text: #4c4f69;
+  --subtext1: #5c5f77;
+  --subtext0: #6c6f85;
 
   /* --- Overlay --- */
-  --overlay2:  #7c7f93;
-  --overlay1:  #8c8fa1;
-  --overlay0:  #9ca0b0;
+  --overlay2: #7c7f93;
+  --overlay1: #8c8fa1;
+  --overlay0: #9ca0b0;
 
   /* --- Surface --- */
-  --surface2:  #acb0be;
-  --surface1:  #bcc0cc;
-  --surface0:  #ccd0da;
+  --surface2: #acb0be;
+  --surface1: #bcc0cc;
+  --surface0: #ccd0da;
 
   /* --- Base --- */
-  --base:      #eff1f5;
-  --mantle:    #e6e9ef;
-  --crust:     #dce0e8;
+  --base: #eff1f5;
+  --mantle: #e6e9ef;
+  --crust: #dce0e8;
 }
 
 :root[data-theme="macchiato"] {
@@ -53,39 +53,39 @@
   /* Catppuccin Macchiato */
   /* --- Accent Colors --- */
   --rosewater: #f4dbd6;
-  --flamingo:  #f0c6c6;
-  --pink:      #f5bde6;
-  --mauve:     #c6a0f6;
-  --red:       #ed8796;
-  --maroon:    #ee99a0;
-  --peach:     #f5a97f;
-  --yellow:    #eed49f;
-  --green:     #a6da95;
-  --teal:      #8bd5ca;
-  --sky:       #91d7e3;
-  --sapphire:  #7dc4e4;
-  --blue:      #8aadf4;
-  --lavender:  #b7bdf8;
+  --flamingo: #f0c6c6;
+  --pink: #f5bde6;
+  --mauve: #c6a0f6;
+  --red: #ed8796;
+  --maroon: #ee99a0;
+  --peach: #f5a97f;
+  --yellow: #eed49f;
+  --green: #a6da95;
+  --teal: #8bd5ca;
+  --sky: #91d7e3;
+  --sapphire: #7dc4e4;
+  --blue: #8aadf4;
+  --lavender: #b7bdf8;
 
   /* --- Text --- */
-  --text:      #cad3f5;
-  --subtext1:  #b8c0e0;
-  --subtext0:  #a5adcb;
+  --text: #cad3f5;
+  --subtext1: #b8c0e0;
+  --subtext0: #a5adcb;
 
   /* --- Overlay --- */
-  --overlay2:  #939ab7;
-  --overlay1:  #8087a2;
-  --overlay0:  #6e738d;
+  --overlay2: #939ab7;
+  --overlay1: #8087a2;
+  --overlay0: #6e738d;
 
   /* --- Surface --- */
-  --surface2:  #5b6078;
-  --surface1:  #494d64;
-  --surface0:  #363a4f;
+  --surface2: #5b6078;
+  --surface1: #494d64;
+  --surface0: #363a4f;
 
   /* --- Base --- */
-  --base:      #24273a;
-  --mantle:    #1e2030;
-  --crust:     #181926;
+  --base: #24273a;
+  --mantle: #1e2030;
+  --crust: #181926;
 }
 
 :root {
@@ -94,20 +94,48 @@
   --on-accent: var(--base);
 }
 
-:root[data-accent="rosewater"] { --accent: var(--rosewater); }
-:root[data-accent="flamingo"]  { --accent: var(--flamingo); }
-:root[data-accent="pink"]      { --accent: var(--pink); }
-:root[data-accent="mauve"]     { --accent: var(--mauve); }
-:root[data-accent="red"]       { --accent: var(--red); }
-:root[data-accent="maroon"]    { --accent: var(--maroon); }
-:root[data-accent="peach"]     { --accent: var(--peach); }
-:root[data-accent="yellow"]    { --accent: var(--yellow); }
-:root[data-accent="green"]     { --accent: var(--green); }
-:root[data-accent="teal"]      { --accent: var(--teal); }
-:root[data-accent="sky"]       { --accent: var(--sky); }
-:root[data-accent="sapphire"]  { --accent: var(--sapphire); }
-:root[data-accent="blue"]      { --accent: var(--blue); }
-:root[data-accent="lavender"]  { --accent: var(--lavender); }
+:root[data-accent="rosewater"] {
+  --accent: var(--rosewater);
+}
+:root[data-accent="flamingo"] {
+  --accent: var(--flamingo);
+}
+:root[data-accent="pink"] {
+  --accent: var(--pink);
+}
+:root[data-accent="mauve"] {
+  --accent: var(--mauve);
+}
+:root[data-accent="red"] {
+  --accent: var(--red);
+}
+:root[data-accent="maroon"] {
+  --accent: var(--maroon);
+}
+:root[data-accent="peach"] {
+  --accent: var(--peach);
+}
+:root[data-accent="yellow"] {
+  --accent: var(--yellow);
+}
+:root[data-accent="green"] {
+  --accent: var(--green);
+}
+:root[data-accent="teal"] {
+  --accent: var(--teal);
+}
+:root[data-accent="sky"] {
+  --accent: var(--sky);
+}
+:root[data-accent="sapphire"] {
+  --accent: var(--sapphire);
+}
+:root[data-accent="blue"] {
+  --accent: var(--blue);
+}
+:root[data-accent="lavender"] {
+  --accent: var(--lavender);
+}
 
 * {
   box-sizing: border-box;

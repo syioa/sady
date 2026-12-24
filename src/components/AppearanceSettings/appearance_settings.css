@@ -151,7 +151,9 @@
   border: 2px solid transparent;
   background: var(--swatch);
   cursor: pointer;
-  transition: transform 120ms ease, border-color 120ms ease;
+  transition:
+    transform 120ms ease,
+    border-color 120ms ease;
 }
 
 .accent-option:hover {

@@ -41,9 +41,7 @@ export default function BookmarkForm(props: BookmarkFormProps) {
       await props.onAdd(title, url);
       form.reset();
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Something went wrong.",
-      );
+      setError(err instanceof Error ? err.message : "Something went wrong.");
     } finally {
       setSaving(false);
     }
