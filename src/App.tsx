@@ -1,7 +1,7 @@
 import { createEffect, createSignal, For, onSettled, Show } from "solid-js";
 
 import AppearanceSettings from "./components/AppearanceSettings/appearance_settings";
-import BookmarkForm from "./components/BookmarkForm";
+import BookmarkForm from "./components/BookmarkForm/bookmark_form";
 import ThemeToggle from "./components/ThemeToggle/theme_toggle";
 import type { Bookmark } from "./db";
 import { addBookmark, getBookmarks } from "./db";
@@ -155,15 +155,14 @@ export default function App() {
         </div>
       </header>
 
-      <section class="add-section">
-        <h2>Add a bookmark</h2>
-        <BookmarkForm onAdd={handleAdd} />
-      </section>
-
       <section class="bookmarks-section">
         <div class="section-heading">
-          <h2>Your bookmarks</h2>
+          <h2>Bookmarks</h2>
           <span class="bookmark-count">{bookmarks().length}</span>
+
+          <div class="section-actions">
+            <BookmarkForm onAdd={handleAdd} />
+          </div>
         </div>
 
         <Show

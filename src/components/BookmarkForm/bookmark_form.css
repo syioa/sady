@@ -1,0 +1,237 @@
+/* Section heading */
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.section-heading h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.section-actions {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+}
+
+.bookmark-count {
+  display: inline-grid;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  place-items: center;
+  border-radius: calc(var(--radius) * 75%);
+  background: var(--mantle);
+  color: var(--subtext0);
+  font-size: 11px;
+  font-weight: 650;
+}
+
+/* Add bookmark button */
+
+.add-bookmark-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--subtext0);
+  cursor: pointer;
+  transition:
+    color 150ms ease,
+    background 150ms ease;
+}
+
+.add-bookmark-button:hover {
+  background: var(--surface0);
+  color: var(--text);
+}
+
+/* Bookmark popover */
+
+.bookmark-popover {
+  position: fixed;
+  inset: auto;
+  position-area: bottom span-left;
+  position-try-fallbacks: flip-block;
+  margin: 8px 0 0;
+  box-sizing: border-box;
+  width: min(280px, calc(100vw - 32px));
+  padding: 16px;
+  border: 1px solid var(--surface1);
+  border-radius: var(--radius);
+  background: var(--mantle);
+  color: var(--text);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
+}
+
+.popover-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.close-popover {
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--subtext0);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.close-popover:hover {
+  color: var(--text);
+}
+
+/* Bookmark form */
+
+.bookmark-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bookmark-form input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--surface0);
+  border-radius: var(--radius);
+  background: var(--base);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  transition: border-color 150ms ease;
+}
+
+.bookmark-form input::placeholder {
+  color: var(--overlay0);
+}
+
+.bookmark-form input:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.bookmark-form button[type="submit"] {
+  padding: 10px 14px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: opacity 150ms ease;
+}
+
+.bookmark-form button[type="submit"]:hover {
+  opacity: 0.88;
+}
+
+.bookmark-form button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.form-error {
+  margin: 0;
+  color: var(--red);
+  font-size: 13px;
+}
+
+/* Bookmark list */
+
+.bookmark-list {
+  margin-top: 18px;
+  border-top: 1px solid var(--surface0);
+}
+
+.bookmark {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 17px 2px;
+}
+
+.bookmark-info {
+  min-width: 0;
+}
+
+.bookmark-title {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bookmark-title:hover {
+  color: var(--accent);
+}
+
+.bookmark-url {
+  margin: 5px 0 0;
+  overflow: hidden;
+  color: var(--subtext0);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bookmark-date {
+  flex-shrink: 0;
+  color: var(--overlay0);
+  font-size: 11px;
+}
+
+/* Empty state */
+
+.empty-state {
+  margin-top: 18px;
+  padding: 32px 16px;
+  border: 1px dashed var(--surface0);
+  border-radius: var(--radius);
+  text-align: center;
+}
+
+.empty-state p {
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.empty-state span {
+  color: var(--subtext0);
+  font-size: 13px;
+}
+
+/* Mobile */
+
+@media (max-width: 480px) {
+  .bookmark {
+    align-items: flex-start;
+  }
+
+  .bookmark-date {
+    padding-top: 2px;
+  }
+}
