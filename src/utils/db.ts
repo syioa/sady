@@ -72,13 +72,12 @@ export async function addBookmark(bookmark: Bookmark): Promise<void> {
   await done;
 }
 
-export async function updateBookmark(bookmark: Bookmark): Promise<void> {
+export async function deleteBookmark(id: Bookmark["id"]): Promise<void> {
   const db = await openDB();
   const transaction = db.transaction(STORE_NAME, "readwrite");
   const done = transactionDone(transaction);
 
-  transaction.objectStore(STORE_NAME).put(bookmark);
+  transaction.objectStore(STORE_NAME).delete(id);
 
   await done;
 }
-
