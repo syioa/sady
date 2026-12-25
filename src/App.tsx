@@ -3,10 +3,11 @@ import { createEffect, createSignal, For, onSettled, Show } from "solid-js";
 import AppearanceSettings from "./components/AppearanceSettings/appearance_settings";
 import BookmarkForm from "./components/BookmarkForm/bookmark_form";
 import ThemeToggle from "./components/ThemeToggle/theme_toggle";
-import type { Bookmark } from "./db";
-import { addBookmark, getBookmarks } from "./db";
+import type { Bookmark } from "./utils/db";
+import { addBookmark, getBookmarks } from "./utils/db";
 
 import "./App.css";
+import "./styles/bookmark.css";
 
 type Theme = "latte" | "macchiato";
 
@@ -182,13 +183,13 @@ export default function App() {
                 </div>
               }
             >
-              <div class="bookmark-list">
+              <div class="bookmark-grid">
                 <For each={bookmarks()}>
                   {(bookmark) => {
                     const hostname = new URL(bookmark.url).hostname;
 
                     return (
-                      <article class="bookmark">
+                      <article class="bookmark-card">
                         <div class="bookmark-info">
                           <a
                             class="bookmark-title"
@@ -199,15 +200,19 @@ export default function App() {
                             {bookmark.title}
                           </a>
 
-                          <p class="bookmark-url">{hostname}</p>
-                        </div>
+                          <div class="bookmark-meta">
+                            <span class="bookmark-url">{hostname}</span>
 
-                        <time
-                          class="bookmark-date"
-                          datetime={new Date(bookmark.createdAt).toISOString()}
-                        >
-                          {formatDate(bookmark.createdAt)}
-                        </time>
+                            <time
+                              class="bookmark-date"
+                              datetime={new Date(
+                                bookmark.createdAt,
+                              ).toISOString()}
+                            >
+                              {formatDate(bookmark.createdAt)}
+                            </time>
+                          </div>
+                        </div>
                       </article>
                     );
                   }}

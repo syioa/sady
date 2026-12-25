@@ -3,9 +3,8 @@
 }
 
 .app {
-  width: min(100% - 40px, 680px);
   margin: 0 auto;
-  padding: 32px 0 24px;
+  padding: 32px 2em 24px 2em;
 }
 
 /* Header */

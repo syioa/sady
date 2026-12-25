@@ -1,0 +1,91 @@
+/* Bookmark grid */
+
+.bookmark-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 20px;
+  margin-top: 24px;
+}
+
+/* Bookmark card */
+
+.bookmark-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--surface0);
+  border-radius: var(--radius);
+  background: var(--mantle);
+  transition: border-color 150ms ease;
+}
+
+.bookmark-card:hover {
+  border-color: var(--surface2);
+}
+
+/* Bookmark information */
+
+.bookmark-info {
+  min-width: 0;
+  padding: 12px 14px;
+}
+
+.bookmark-title {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.5;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.bookmark-title:hover {
+  color: var(--accent);
+}
+
+.bookmark-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.bookmark-url {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--subtext0);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bookmark-date {
+  flex-shrink: 0;
+  color: var(--overlay0);
+  font-size: 11px;
+}
+
+/* Empty state */
+
+.empty-state {
+  margin-top: 24px;
+  padding: 40px 16px;
+  border: 1px dashed var(--surface0);
+  border-radius: var(--radius);
+  text-align: center;
+}
+
+.empty-state p {
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.empty-state span {
+  color: var(--subtext0);
+  font-size: 13px;
+}

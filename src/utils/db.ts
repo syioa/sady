@@ -26,7 +26,10 @@ function openDB(): Promise<IDBDatabase> {
     };
 
     request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
+    request.onerror = () => {
+      dbPromise = undefined;
+      reject(request.error);
+    };
   });
 
   return dbPromise;
@@ -68,3 +71,14 @@ export async function addBookmark(bookmark: Bookmark): Promise<void> {
 
   await done;
 }
+
+export async function updateBookmark(bookmark: Bookmark): Promise<void> {
+  const db = await openDB();
+  const transaction = db.transaction(STORE_NAME, "readwrite");
+  const done = transactionDone(transaction);
+
+  transaction.objectStore(STORE_NAME).put(bookmark);
+
+  await done;
+}
+
