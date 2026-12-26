@@ -114,7 +114,7 @@ export default function BookmarkForm(props: BookmarkFormProps) {
             name="title"
             placeholder="Bookmark title"
             aria-label="Bookmark title"
-            // autofocus
+            autofocus
             required
           />
 
