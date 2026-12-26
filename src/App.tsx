@@ -1,4 +1,4 @@
-import { createEffect, createSignal, onSettled } from "solid-js";
+import { createEffect, createSignal, onSettled, Show } from "solid-js";
 
 import AppearanceSettings from "./components/AppearanceSettings/appearance_settings";
 import BookmarkForm from "./components/BookmarkForm/bookmark_form";
@@ -11,6 +11,12 @@ import "./App.css";
 import "./styles/bookmark.css";
 
 type Theme = "latte" | "macchiato";
+
+const DELETE_KEYS = ["a", "s", "d", "f", "j", "k", "l", ";"];
+
+function getDeleteCode(index: number): string {
+  return DELETE_KEYS[Math.floor(index / 8)] + DELETE_KEYS[index % 8];
+}
 
 function getInitialTheme(): Theme {
   const saved = localStorage.getItem("sady-theme");
@@ -29,6 +35,139 @@ export default function App() {
   const [theme, setTheme] = createSignal<Theme>(getInitialTheme());
   const [loading, setLoading] = createSignal(true);
   const [loadError, setLoadError] = createSignal("");
+
+  const [deleteHints, setDeleteHints] = createSignal<Map<
+    string,
+    string
+  > | null>(null);
+  const [deleteInput, setDeleteInput] = createSignal("");
+  const [deleteError, setDeleteError] = createSignal("");
+
+  //#region delete mode
+
+  function exitDeleteMode() {
+    setDeleteHints(null);
+    setDeleteInput("");
+  }
+
+  function enterDeleteMode() {
+    const cards = document.querySelectorAll<HTMLElement>(
+      ".bookmark-card[data-bookmark-id]",
+    );
+
+    const visibleCards = Array.from(cards).filter((card) => {
+      const rect = card.getBoundingClientRect();
+
+      return (
+        rect.bottom > 0 &&
+        rect.top < window.innerHeight &&
+        rect.right > 0 &&
+        rect.left < window.innerWidth
+      );
+    });
+
+    const hints = new Map<string, string>();
+
+    for (const card of visibleCards) {
+      const id = card.dataset.bookmarkId;
+
+      if (!id || hints.size >= 64) continue;
+
+      hints.set(id, getDeleteCode(hints.size));
+    }
+
+    if (hints.size === 0) return;
+
+    setDeleteError("");
+    setDeleteInput("");
+    setDeleteHints(hints);
+  }
+
+  async function deleteByCode(code: string) {
+    const hints = deleteHints();
+
+    if (!hints) return;
+
+    const match = Array.from(hints.entries()).find(([, hint]) => hint === code);
+
+    exitDeleteMode();
+
+    if (!match) return;
+
+    try {
+      await handleDelete(match[0]);
+    } catch (error: unknown) {
+      setDeleteError(
+        error instanceof Error ? error.message : "Unable to delete bookmark.",
+      );
+    }
+  }
+
+  onSettled(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      if (
+        event.ctrlKey ||
+        event.metaKey ||
+        event.altKey ||
+        event.isComposing ||
+        event.repeat
+      ) {
+        return;
+      }
+
+      const target = event.target;
+
+      if (
+        target instanceof HTMLElement &&
+        (target.matches("input, textarea, select") || target.isContentEditable)
+      ) {
+        return;
+      }
+
+      if (!deleteHints()) {
+        if (event.key.toLowerCase() === "d") {
+          event.preventDefault();
+          enterDeleteMode();
+        }
+
+        return;
+      }
+
+      if (event.key === "Escape") {
+        event.preventDefault();
+        exitDeleteMode();
+        return;
+      }
+
+      if (event.key === "Backspace") {
+        event.preventDefault();
+        setDeleteInput((current) => current.slice(0, -1));
+        return;
+      }
+
+      const key = event.key.toLowerCase();
+
+      if (!DELETE_KEYS.includes(key)) return;
+
+      event.preventDefault();
+
+      const next = deleteInput() + key;
+
+      if (next.length === 2) {
+        void deleteByCode(next);
+      } else {
+        setDeleteInput(next);
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  });
+
+  //#endregion
 
   onSettled(() => {
     document.documentElement.dataset.theme = theme();
@@ -168,11 +307,16 @@ export default function App() {
         </div>
 
         <Bookmarks
-          loading={loading}
-          loadError={loadError}
-          bookmarks={bookmarks}
-          handleDelete={handleDelete}
+          loading={loading()}
+          loadError={loadError()}
+          bookmarks={bookmarks()}
+          deleteHints={deleteHints()}
+          deleteInput={deleteInput()}
         />
+
+        <Show when={deleteError()}>
+          <p class="form-error">{deleteError()}</p>
+        </Show>
       </section>
     </main>
   );
