@@ -36,14 +36,16 @@ export default function App() {
   const [loading, setLoading] = createSignal(true);
   const [loadError, setLoadError] = createSignal("");
 
+  const [addFormFocusRequest, setAddFormFocusRequest] = createSignal(0);
+
+  //#region delete mode
+
   const [deleteHints, setDeleteHints] = createSignal<Map<
     string,
     string
   > | null>(null);
   const [deleteInput, setDeleteInput] = createSignal("");
   const [deleteError, setDeleteError] = createSignal("");
-
-  //#region delete mode
 
   function exitDeleteMode() {
     setDeleteHints(null);
@@ -125,7 +127,15 @@ export default function App() {
       }
 
       if (!deleteHints()) {
-        if (event.key.toLowerCase() === "d") {
+        const key = event.key.toLowerCase();
+
+        if (key === "a") {
+          event.preventDefault();
+          setAddFormFocusRequest((current) => current + 1);
+          return;
+        }
+
+        if (key === "d") {
           event.preventDefault();
           enterDeleteMode();
         }
@@ -302,7 +312,10 @@ export default function App() {
           <span class="bookmark-count">{bookmarks().length}</span>
 
           <div class="section-actions">
-            <BookmarkForm onAdd={handleAdd} />
+            <BookmarkForm
+              onAdd={handleAdd}
+              focusRequest={addFormFocusRequest()}
+            />
           </div>
         </div>
 

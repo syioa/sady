@@ -1,9 +1,10 @@
-import { createSignal, createUniqueId } from "solid-js";
+import { createEffect, createSignal, createUniqueId } from "solid-js";
 
 import "./bookmark_form.css";
 
 interface BookmarkFormProps {
   onAdd: (title: string, url: string) => Promise<void>;
+  focusRequest: number;
 }
 
 export default function BookmarkForm(props: BookmarkFormProps) {
@@ -13,6 +14,20 @@ export default function BookmarkForm(props: BookmarkFormProps) {
   const popoverId = createUniqueId();
 
   let popover!: HTMLDivElement;
+  let titleInput!: HTMLInputElement;
+
+  createEffect(
+    () => props.focusRequest,
+    (request) => {
+      if (request === 0) return;
+
+      if (!popover.matches(":popover-open")) {
+        popover.showPopover();
+      }
+
+      titleInput.focus();
+    },
+  );
 
   async function handleSubmit(event: SubmitEvent) {
     event.preventDefault();
@@ -94,11 +109,12 @@ export default function BookmarkForm(props: BookmarkFormProps) {
 
         <form class="bookmark-form" onSubmit={handleSubmit}>
           <input
+            ref={titleInput}
             type="text"
             name="title"
             placeholder="Bookmark title"
             aria-label="Bookmark title"
-            autofocus
+            // autofocus
             required
           />
 
