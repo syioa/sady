@@ -157,6 +157,7 @@ export function SpaceSwitcher() {
 
   const [error, setError] = createSignal("");
 
+  let searchInput!: HTMLInputElement;
   let newSpaceInput!: HTMLInputElement;
 
   const filteredSpaces = createMemo(() => {
@@ -295,7 +296,10 @@ export function SpaceSwitcher() {
             </div>
 
             <input
-              ref={(el) => queueMicrotask(() => el.focus())}
+              ref={(el) => {
+                searchInput = el;
+                queueMicrotask(() => el.focus());
+              }}
               class="space-search"
               type="search"
               placeholder="Search spaces..."
@@ -404,6 +408,12 @@ export function SpaceSwitcher() {
                 placeholder="New space name..."
                 value={newSpaceName()}
                 onInput={(event) => setNewSpaceName(event.currentTarget.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Tab" && !event.shiftKey) {
+                    event.preventDefault();
+                    searchInput.focus();
+                  }
+                }}
                 aria-label="New space name"
               />
 
