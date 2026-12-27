@@ -47,6 +47,7 @@
   transition:
     color 150ms ease,
     background 150ms ease;
+  anchor-name: --bookmark-popover-trigger;
 }
 
 .add-bookmark-button:hover {
@@ -58,6 +59,7 @@
 
 .bookmark-popover {
   position: fixed;
+  position-anchor: --bookmark-popover-trigger;
   inset: auto;
   position-area: bottom span-left;
   position-try-fallbacks: flip-block;
