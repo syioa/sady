@@ -259,7 +259,7 @@ function AppContent() {
     },
   );
 
-  async function handleAdd(title: string, url: string) {
+  async function handleAdd(title: string, notes: string, url: string, tags: string[]) {
     const spaceId = activeSpaceId();
 
     if (!spaceId) {
@@ -270,6 +270,8 @@ function AppContent() {
       id: crypto.randomUUID(),
       spaceId,
       title,
+      notes,
+      tags,
       url,
       createdAt: Date.now(),
     };
@@ -348,6 +350,7 @@ function AppContent() {
 
           <div class="section-actions">
             <BookmarkForm
+              existingTags={[...new Set(bookmarks().flatMap((bookmark) => bookmark.tags))]}
               onAdd={handleAdd}
               focusRequest={addFormFocusRequest()}
             />

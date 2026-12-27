@@ -1,0 +1,45 @@
+/* Bookmark notes */
+
+.bookmark-notes {
+  margin-top: 8px;
+  color: var(--subtext1);
+  font-size: 13px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.bookmark-notes strong {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.bookmark-notes em {
+  font-style: italic;
+}
+
+.bookmark-notes u {
+  text-decoration-color: var(--overlay0);
+  text-underline-offset: 3px;
+}
+
+.bookmark-notes code {
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: var(--surface0);
+  color: var(--peach);
+  font-family: monospace;
+  font-size: 0.9em;
+}
+
+.bookmark-tag {
+  font-family: monospace;
+  display: inline;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: var(--surface0);
+  color: var(--blue);
+  font-size: 0.9em;
+  font-weight: 600;
+}
+
