@@ -1,20 +1,31 @@
 import { createEffect, createSignal, createUniqueId } from "solid-js";
 
+import BookmarkEditor from "../BookmarkEditor/bookmark_editor";
+import { extractTags } from "../../utils/tags";
+
 import "./bookmark_form.css";
 
 interface BookmarkFormProps {
-  onAdd: (title: string, url: string) => Promise<void>;
+  onAdd: (
+    title: string,
+    notes: string,
+    url: string,
+    tags: string[],
+  ) => Promise<void>;
   focusRequest: number;
+  existingTags?: string[];
 }
 
 export default function BookmarkForm(props: BookmarkFormProps) {
   const [saving, setSaving] = createSignal(false);
   const [error, setError] = createSignal("");
+  const [editorValue, setEditorValue] = createSignal("");
 
   const popoverId = createUniqueId();
 
   let popover!: HTMLDivElement;
-  let titleInput!: HTMLInputElement;
+  let resetEditor: () => void = () => {};
+  let focusEditor: () => void = () => {};
 
   createEffect(
     () => props.focusRequest,
@@ -25,7 +36,7 @@ export default function BookmarkForm(props: BookmarkFormProps) {
         popover.showPopover();
       }
 
-      titleInput.focus();
+      focusEditor();
     },
   );
 
@@ -36,11 +47,14 @@ export default function BookmarkForm(props: BookmarkFormProps) {
     const form = event.currentTarget as HTMLFormElement;
     const data = new FormData(form);
 
-    const title = String(data.get("title") ?? "").trim();
+    const lines = editorValue().split(/\r?\n/);
+    const title = (lines.shift() ?? "").trim();
+    const notes = lines.join("\n").trim();
     const url = String(data.get("url") ?? "").trim();
+    const tags = extractTags(editorValue());
 
     if (!title || !url) {
-      setError("Please fill in both fields.");
+      setError("Please enter a title and URL.");
       return;
     }
 
@@ -59,8 +73,11 @@ export default function BookmarkForm(props: BookmarkFormProps) {
     setSaving(true);
 
     try {
-      await props.onAdd(title, url);
+      await props.onAdd(title, notes, url, tags);
+
       form.reset();
+      setEditorValue("");
+      resetEditor();
       popover.hidePopover();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
@@ -79,20 +96,24 @@ export default function BookmarkForm(props: BookmarkFormProps) {
         title="Add bookmark"
       >
         <svg
+          viewBox="0 0 24 24"
           width="20"
           height="20"
-          viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
           stroke-width="2"
           stroke-linecap="round"
-          aria-hidden="true"
         >
           <path d="M12 5v14M5 12h14" />
         </svg>
       </button>
 
-      <div ref={popover} id={popoverId} popover="auto" class="bookmark-popover">
+      <div
+        ref={(el) => (popover = el)}
+        id={popoverId}
+        popover="auto"
+        class="bookmark-popover"
+      >
         <div class="popover-header">
           <span>Add bookmark</span>
 
@@ -108,14 +129,13 @@ export default function BookmarkForm(props: BookmarkFormProps) {
         </div>
 
         <form class="bookmark-form" onSubmit={handleSubmit}>
-          <input
-            ref={titleInput}
-            type="text"
-            name="title"
-            placeholder="Bookmark title"
-            aria-label="Bookmark title"
-            autofocus
-            required
+          <BookmarkEditor
+            existingTags={props.existingTags}
+            onChange={setEditorValue}
+            onReady={(controls) => {
+              resetEditor = controls.reset;
+              focusEditor = controls.focus;
+            }}
           />
 
           <input
@@ -124,6 +144,12 @@ export default function BookmarkForm(props: BookmarkFormProps) {
             placeholder="https://example.com"
             aria-label="Bookmark URL"
             required
+            onKeyDown={(event) => {
+              if (event.key === "Tab" && !event.shiftKey) {
+                event.preventDefault();
+                focusEditor();
+              }
+            }}
           />
 
           {error() && <p class="form-error">{error()}</p>}

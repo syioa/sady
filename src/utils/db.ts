@@ -8,6 +8,8 @@ export interface Bookmark {
   id: string;
   spaceId: string;
   title: string;
+  notes: string;
+  tags: string[];
   url: string;
   createdAt: number;
 }
@@ -216,7 +218,15 @@ export async function getBookmarks(spaceId: Space["id"]): Promise<Bookmark[]> {
     request.onsuccess = () => {
       const result = request.result as Bookmark[];
 
-      resolve(result.filter((bookmark) => bookmark.spaceId === spaceId));
+      resolve(
+        result
+          .filter((bookmark) => bookmark.spaceId === spaceId)
+          .map((bookmark) => ({
+            ...bookmark,
+            notes: bookmark.notes ?? "",
+            tags: bookmark.tags ?? [],
+          })),
+      );
     };
 
     request.onerror = () => reject(request.error);
@@ -233,6 +243,16 @@ export async function addBookmark(bookmark: Bookmark): Promise<void> {
   const done = transactionDone(transaction);
 
   transaction.objectStore(BOOKMARKS_STORE).add(bookmark);
+
+  await done;
+}
+
+export async function updateBookmark(bookmark: Bookmark): Promise<void> {
+  const db = await openDB();
+  const transaction = db.transaction(BOOKMARKS_STORE, "readwrite");
+  const done = transactionDone(transaction);
+
+  transaction.objectStore(BOOKMARKS_STORE).put(bookmark);
 
   await done;
 }
