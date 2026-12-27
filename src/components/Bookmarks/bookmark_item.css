@@ -6,12 +6,6 @@
   font-size: 13px;
   line-height: 1.65;
   white-space: pre-wrap;
-
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-  overflow: hidden;
   overflow-wrap: anywhere;
 }
 
@@ -48,4 +42,3 @@
   font-size: 0.9em;
   font-weight: 600;
 }
-

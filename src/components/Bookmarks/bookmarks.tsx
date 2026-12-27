@@ -30,7 +30,7 @@ export default function Bookmarks(props: BookmarksProps) {
             </div>
           }
         >
-          <div class="bookmark-grid">
+          <div class="bookmark-masonry">
             <For each={props.bookmarks}>
               {(bookmark) => (
                 <BookmarkItem
