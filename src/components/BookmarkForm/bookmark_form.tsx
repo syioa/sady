@@ -144,6 +144,12 @@ export default function BookmarkForm(props: BookmarkFormProps) {
             placeholder="https://example.com"
             aria-label="Bookmark URL"
             required
+            onKeyDown={(event) => {
+              if (event.key === "Tab" && !event.shiftKey) {
+                event.preventDefault();
+                focusEditor();
+              }
+            }}
           />
 
           {error() && <p class="form-error">{error()}</p>}
