@@ -80,9 +80,9 @@
   font-size: 11px;
 }
 
-/* Keyboard deletion hint */
+/* Keyboard action hints */
 
-.bookmark-delete-hint {
+.bookmark-action-hint {
   position: absolute;
   top: 8px;
   right: 8px;
@@ -94,10 +94,9 @@
   height: 24px;
   padding: 0 5px;
 
-  border: 1px solid var(--red);
+  border: 1px solid;
   border-radius: calc(var(--radius) * 0.7);
   background: var(--base);
-  color: var(--red);
 
   font-family: monospace;
   font-size: 12px;
@@ -107,12 +106,26 @@
   user-select: none;
 }
 
-/* Optional: highlight the currently entered deletion code */
+.bookmark-action-hint--delete {
+  border-color: var(--red);
+  color: var(--red);
+}
 
-.bookmark-delete-hint:has(.hint-matched) {
+.bookmark-action-hint--copy {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.bookmark-action-hint--delete:has(.hint-matched) {
   background: var(--red);
   color: var(--base);
 }
+
+.bookmark-action-hint--copy:has(.hint-matched) {
+  background: var(--accent);
+  color: var(--base);
+}
+
 
 /* Empty state */
 

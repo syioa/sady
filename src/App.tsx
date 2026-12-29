@@ -12,6 +12,7 @@ import "./App.css";
 import "./styles/bookmark.css";
 
 type Theme = "latte" | "macchiato";
+type SelectionMode = "delete" | "copy";
 
 type Accent =
   | "rosewater"
@@ -29,10 +30,10 @@ type Accent =
   | "blue"
   | "lavender";
 
-const DELETE_KEYS = ["a", "s", "d", "f", "j", "k", "l", ";"];
+const ACTION_KEYS = ["a", "s", "d", "f", "j", "k", "l", ";"];
 
-function getDeleteCode(index: number): string {
-  return DELETE_KEYS[Math.floor(index / 8)] + DELETE_KEYS[index % 8];
+function getActionCode(index: number): string {
+  return ACTION_KEYS[Math.floor(index / 8)] + ACTION_KEYS[index % 8];
 }
 
 function getInitialTheme(): Theme {
@@ -57,21 +58,22 @@ function AppContent() {
 
   const [addFormFocusRequest, setAddFormFocusRequest] = createSignal(0);
 
-  //#region delete mode
+  //#region bookmark selection modes
 
-  const [deleteHints, setDeleteHints] = createSignal<Map<
-    string,
-    string
-  > | null>(null);
-  const [deleteInput, setDeleteInput] = createSignal("");
-  const [deleteError, setDeleteError] = createSignal("");
+  const [selectionMode, setSelectionMode] =
+    createSignal<SelectionMode | null>(null);
+  const [selectionHints, setSelectionHints] =
+    createSignal<Map<string, string> | null>(null);
+  const [selectionInput, setSelectionInput] = createSignal("");
+  const [selectionError, setSelectionError] = createSignal("");
 
-  function exitDeleteMode() {
-    setDeleteHints(null);
-    setDeleteInput("");
+  function exitSelectionMode() {
+    setSelectionMode(null);
+    setSelectionHints(null);
+    setSelectionInput("");
   }
 
-  function enterDeleteMode() {
+  function enterSelectionMode(mode: SelectionMode) {
     const cards = document.querySelectorAll<HTMLElement>(
       ".bookmark-card[data-bookmark-id]",
     );
@@ -94,32 +96,69 @@ function AppContent() {
 
       if (!id || hints.size >= 64) continue;
 
-      hints.set(id, getDeleteCode(hints.size));
+      hints.set(id, getActionCode(hints.size));
     }
 
     if (hints.size === 0) return;
 
-    setDeleteError("");
-    setDeleteInput("");
-    setDeleteHints(hints);
+    setSelectionError("");
+    setSelectionInput("");
+    setSelectionHints(hints);
+    setSelectionMode(mode);
   }
 
-  async function deleteByCode(code: string) {
-    const hints = deleteHints();
+  async function handleSelection(code: string) {
+    const mode = selectionMode();
+    const hints = selectionHints();
 
-    if (!hints) return;
+    if (!mode || !hints) return;
 
-    const match = Array.from(hints.entries()).find(([, hint]) => hint === code);
+    const match = Array.from(hints.entries()).find(
+      ([, hint]) => hint === code,
+    );
 
-    exitDeleteMode();
+    if (mode === "delete") {
+      exitSelectionMode();
 
-    if (!match) return;
+      if (!match) return;
+
+      try {
+        await handleDelete(match[0]);
+      } catch (error: unknown) {
+        setSelectionError(
+          error instanceof Error
+            ? error.message
+            : "Unable to delete bookmark.",
+        );
+      }
+
+      return;
+    }
+
+    if (!match) {
+      setSelectionInput("");
+      return;
+    }
+
+    const bookmark = bookmarks().find(
+      (item) => item.id === match[0],
+    );
+
+    if (!bookmark) {
+      exitSelectionMode();
+      return;
+    }
 
     try {
-      await handleDelete(match[0]);
+      await navigator.clipboard.writeText(bookmark.url);
+      exitSelectionMode();
+      setSelectionError("");
     } catch (error: unknown) {
-      setDeleteError(
-        error instanceof Error ? error.message : "Unable to delete bookmark.",
+      setSelectionInput("");
+      setSelectionError(
+        error instanceof Error
+          ? error.message
+          : "Unable to copy bookmark URL.",
       );
     }
   }
@@ -145,7 +184,7 @@ function AppContent() {
         return;
       }
 
-      if (!deleteHints()) {
+      if (!selectionMode()) {
         const key = event.key.toLowerCase();
 
         if (key === "a") {
@@ -156,7 +195,13 @@ function AppContent() {
 
         if (key === "d") {
           event.preventDefault();
-          enterDeleteMode();
+          enterSelectionMode("delete");
+          return;
+        }
+
+        if (key === "c") {
+          event.preventDefault();
+          enterSelectionMode("copy");
         }
 
         return;
@@ -164,28 +209,28 @@ function AppContent() {
 
       if (event.key === "Escape") {
         event.preventDefault();
-        exitDeleteMode();
+        exitSelectionMode();
         return;
       }
 
       if (event.key === "Backspace") {
         event.preventDefault();
-        setDeleteInput((current) => current.slice(0, -1));
+        setSelectionInput((current) => current.slice(0, -1));
         return;
       }
 
       const key = event.key.toLowerCase();
 
-      if (!DELETE_KEYS.includes(key)) return;
+      if (!ACTION_KEYS.includes(key)) return;
 
       event.preventDefault();
 
-      const next = deleteInput() + key;
+      const next = selectionInput() + key;
 
       if (next.length === 2) {
-        void deleteByCode(next);
+        void handleSelection(next);
       } else {
-        setDeleteInput(next);
+        setSelectionInput(next);
       }
     }
 
@@ -234,7 +279,7 @@ function AppContent() {
 
       setLoading(true);
       setLoadError("");
-      exitDeleteMode();
+      exitSelectionMode();
 
       getBookmarks(spaceId)
         .then((items) => {
@@ -259,7 +304,12 @@ function AppContent() {
     },
   );
 
-  async function handleAdd(title: string, notes: string, url: string, tags: string[]) {
+  async function handleAdd(
+    title: string,
+    notes: string,
+    url: string,
+    tags: string[],
+  ) {
     const spaceId = activeSpaceId();
 
     if (!spaceId) {
@@ -350,7 +400,9 @@ function AppContent() {
 
           <div class="section-actions">
             <BookmarkForm
-              existingTags={[...new Set(bookmarks().flatMap((bookmark) => bookmark.tags))]}
+              existingTags={[
+                ...new Set(bookmarks().flatMap((bookmark) => bookmark.tags)),
+              ]}
               onAdd={handleAdd}
               focusRequest={addFormFocusRequest()}
             />
@@ -365,13 +417,14 @@ function AppContent() {
             loading={loading()}
             loadError={loadError()}
             bookmarks={bookmarks()}
-            deleteHints={deleteHints()}
-            deleteInput={deleteInput()}
+            selectionHints={selectionHints()}
+            selectionInput={selectionInput()}
+            selectionMode={selectionMode()}
           />
         </Show>
 
-        <Show when={deleteError()}>
-          <p class="form-error">{deleteError()}</p>
+        <Show when={selectionError()}>
+          <p class="form-error">{selectionError()}</p>
         </Show>
       </section>
     </main>

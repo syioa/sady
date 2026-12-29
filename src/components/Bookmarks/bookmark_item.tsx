@@ -4,11 +4,14 @@ import type { Bookmark } from "../../utils/db";
 
 import "./bookmark_item.css";
 
+type SelectionMode = "delete" | "copy";
+
 interface BookmarkItemProps {
   bookmark: Bookmark;
   hostname: string;
-  deleteHint?: string;
-  deleteInput: string;
+  selectionHint?: string;
+  selectionInput: string;
+  selectionMode: SelectionMode | null;
 }
 
 interface NoteToken {
@@ -119,19 +122,22 @@ export default function BookmarkItem(props: BookmarkItemProps) {
         </div>
       </div>
 
-      <Show when={props.deleteHint}>
-        <span class="bookmark-delete-hint" aria-hidden="true">
+      <Show when={props.selectionHint}>
+        <span
+          class={`bookmark-action-hint bookmark-action-hint--${props.selectionMode}`}
+          aria-hidden="true"
+        >
           <span
             class={{
               "hint-matched":
-                props.deleteInput.length > 0 &&
-                props.deleteInput[0] == props.deleteHint![0],
+                props.selectionInput.length > 0 &&
+                props.selectionInput[0] === props.selectionHint![0],
             }}
           >
-            {props.deleteHint?.slice(0, 1)}
+            {props.selectionHint?.slice(0, 1)}
           </span>
 
-          <span>{props.deleteHint?.slice(1, 2)}</span>
+          <span>{props.selectionHint?.slice(1, 2)}</span>
         </span>
       </Show>
     </article>

@@ -3,12 +3,15 @@ import { For, Show } from "solid-js";
 import type { Bookmark } from "../../utils/db";
 import BookmarkItem from "./bookmark_item";
 
+type SelectionMode = "delete" | "copy";
+
 interface BookmarksProps {
   loading: boolean;
   loadError: string;
   bookmarks: Bookmark[];
-  deleteHints: Map<string, string> | null;
-  deleteInput: string;
+  selectionHints: Map<string, string> | null;
+  selectionInput: string;
+  selectionMode: SelectionMode | null;
 }
 
 export default function Bookmarks(props: BookmarksProps) {
@@ -36,8 +39,9 @@ export default function Bookmarks(props: BookmarksProps) {
                 <BookmarkItem
                   bookmark={bookmark}
                   hostname={new URL(bookmark.url).hostname}
-                  deleteHint={props.deleteHints?.get(bookmark.id)}
-                  deleteInput={props.deleteInput}
+                  selectionHint={props.selectionHints?.get(bookmark.id)}
+                  selectionInput={props.selectionInput}
+                  selectionMode={props.selectionMode}
                 />
               )}
             </For>
