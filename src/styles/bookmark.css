@@ -107,23 +107,25 @@
 }
 
 .bookmark-action-hint--delete {
-  border-color: var(--red);
-  color: var(--red);
-}
-
-.bookmark-action-hint--copy {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-.bookmark-action-hint--delete:has(.hint-matched) {
   background: var(--red);
   color: var(--base);
 }
 
-.bookmark-action-hint--copy:has(.hint-matched) {
+.bookmark-action-hint--copy {
   background: var(--accent);
   color: var(--base);
+}
+
+.bookmark-action-hint--delete > .hint-matched {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-color: var(--crust);
+}
+
+.bookmark-action-hint--copy > .hint-matched {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-color: var(--crust);
 }
 
 
