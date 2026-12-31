@@ -7,6 +7,7 @@ import Spaces, { SpaceSwitcher, useSpaces } from "./components/Spaces/spaces";
 import ThemeToggle from "./components/ThemeToggle/theme_toggle";
 import type { Bookmark } from "./utils/db";
 import { addBookmark, deleteBookmark, getBookmarks } from "./utils/db";
+import { searchBookmarks } from "./utils/search";
 
 import "./App.css";
 import "./styles/bookmark.css";
@@ -58,12 +59,19 @@ function AppContent() {
 
   const [addFormFocusRequest, setAddFormFocusRequest] = createSignal(0);
 
+  const [searchQuery, setSearchQuery] = createSignal("");
+
+  const filteredBookmarks = () => searchBookmarks(bookmarks(), searchQuery());
+
   //#region bookmark selection modes
 
-  const [selectionMode, setSelectionMode] =
-    createSignal<SelectionMode | null>(null);
-  const [selectionHints, setSelectionHints] =
-    createSignal<Map<string, string> | null>(null);
+  const [selectionMode, setSelectionMode] = createSignal<SelectionMode | null>(
+    null,
+  );
+  const [selectionHints, setSelectionHints] = createSignal<Map<
+    string,
+    string
+  > | null>(null);
   const [selectionInput, setSelectionInput] = createSignal("");
   const [selectionError, setSelectionError] = createSignal("");
 
@@ -113,9 +121,7 @@ function AppContent() {
 
     if (!mode || !hints) return;
 
-    const match = Array.from(hints.entries()).find(
-      ([, hint]) => hint === code,
-    );
+    const match = Array.from(hints.entries()).find(([, hint]) => hint === code);
 
     if (mode === "delete") {
       exitSelectionMode();
@@ -126,9 +132,7 @@ function AppContent() {
         await handleDelete(match[0]);
       } catch (error: unknown) {
         setSelectionError(
-          error instanceof Error
-            ? error.message
-            : "Unable to delete bookmark.",
+          error instanceof Error ? error.message : "Unable to delete bookmark.",
         );
       }
 
@@ -140,9 +144,7 @@ function AppContent() {
       return;
     }
 
-    const bookmark = bookmarks().find(
-      (item) => item.id === match[0],
-    );
+    const bookmark = bookmarks().find((item) => item.id === match[0]);
 
     if (!bookmark) {
       exitSelectionMode();
@@ -156,9 +158,7 @@ function AppContent() {
     } catch (error: unknown) {
       setSelectionInput("");
       setSelectionError(
-        error instanceof Error
-          ? error.message
-          : "Unable to copy bookmark URL.",
+        error instanceof Error ? error.message : "Unable to copy bookmark URL.",
       );
     }
   }
@@ -380,6 +380,22 @@ function AppContent() {
           sady<span>.</span>
         </a>
 
+        <div class="header-search">
+          <input
+            type="search"
+            placeholder="Search bookmarks..."
+            aria-label="Search bookmarks"
+            value={searchQuery()}
+            onInput={(event) => {
+              if (selectionMode()) {
+                exitSelectionMode();
+              }
+
+              setSearchQuery(event.currentTarget.value);
+            }}
+          />
+        </div>
+
         <div class="header-actions">
           <SpaceSwitcher />
           <ThemeToggle theme={theme} toggleTheme={toggleTheme} />
@@ -396,7 +412,7 @@ function AppContent() {
       <section class="bookmarks-section">
         <div class="section-heading">
           <h2>Bookmarks</h2>
-          <span class="bookmark-count">{bookmarks().length}</span>
+          <span class="bookmark-count">{filteredBookmarks().length}</span>
 
           <div class="section-actions">
             <BookmarkForm
@@ -416,7 +432,8 @@ function AppContent() {
           <Bookmarks
             loading={loading()}
             loadError={loadError()}
-            bookmarks={bookmarks()}
+            bookmarksLen={bookmarks().length}
+            filteredBookmarks={filteredBookmarks()}
             selectionHints={selectionHints()}
             selectionInput={selectionInput()}
             selectionMode={selectionMode()}

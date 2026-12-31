@@ -8,7 +8,8 @@ type SelectionMode = "delete" | "copy";
 interface BookmarksProps {
   loading: boolean;
   loadError: string;
-  bookmarks: Bookmark[];
+  bookmarksLen: number;
+  filteredBookmarks: Bookmark[];
   selectionHints: Map<string, string> | null;
   selectionInput: string;
   selectionMode: SelectionMode | null;
@@ -25,16 +26,26 @@ export default function Bookmarks(props: BookmarksProps) {
         fallback={<p class="form-error">{props.loadError}</p>}
       >
         <Show
-          when={props.bookmarks.length > 0}
+          when={props.filteredBookmarks.length > 0}
           fallback={
             <div class="empty-state">
-              <p>No bookmarks yet.</p>
-              <span>Things you save will show up here.</span>
+              <Show
+                when={props.bookmarksLen === 0}
+                fallback={
+                  <>
+                    <p>No matching bookmarks.</p>
+                    <span>Try a different search query.</span>
+                  </>
+                }
+              >
+                <p>No bookmarks yet.</p>
+                <span>Things you save will show up here.</span>
+              </Show>
             </div>
           }
         >
           <div class="bookmark-masonry">
-            <For each={props.bookmarks}>
+            <For each={props.filteredBookmarks}>
               {(bookmark) => (
                 <BookmarkItem
                   bookmark={bookmark}
