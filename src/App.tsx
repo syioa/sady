@@ -61,7 +61,7 @@ function AppContent() {
 
   const [searchQuery, setSearchQuery] = createSignal("");
 
-  const filteredBookmarks = () => searchBookmarks(bookmarks(), searchQuery());
+  var filteredBookmarks = () => searchBookmarks(bookmarks(), searchQuery()).bookmarks;
 
   //#region bookmark selection modes
 
