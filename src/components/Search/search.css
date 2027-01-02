@@ -137,7 +137,10 @@
   font-style: normal;
 }
 
-.header-search .cm-tooltip-autocomplete li[aria-selected="true"] .cm-completionDetail {
+.header-search
+  .cm-tooltip-autocomplete
+  li[aria-selected="true"]
+  .cm-completionDetail {
   color: var(--subtext1);
 }
 

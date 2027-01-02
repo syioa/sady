@@ -123,9 +123,7 @@ function tagCompletion(
   }
 
   const tags = [
-    ...new Set(
-      getTags().map((tag) => tag.replace(/^#/, "").toLowerCase()),
-    ),
+    ...new Set(getTags().map((tag) => tag.replace(/^#/, "").toLowerCase())),
   ].filter(Boolean);
 
   if (tags.length === 0) return null;

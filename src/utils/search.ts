@@ -167,9 +167,10 @@ function getWeekdayBoundary(
   value: string,
   now: Date,
 ): DateBoundaryResult | null {
-  const match = /^(?:(this|last)-)?(monday|tuesday|wednesday|thursday|friday|saturday|sunday)$/u.exec(
-    value,
-  );
+  const match =
+    /^(?:(this|last)-)?(monday|tuesday|wednesday|thursday|friday|saturday|sunday)$/u.exec(
+      value,
+    );
 
   if (!match) return null;
 
@@ -192,7 +193,7 @@ function getWeekdayBoundary(
   if (modifier === "this") {
     target = addDays(currentWeek, (weekday + 6) % 7);
   } else if (modifier === "last") {
-    target = addDays(currentWeek, (weekday + 6) % 7 - 7);
+    target = addDays(currentWeek, ((weekday + 6) % 7) - 7);
   } else {
     const difference = (today.getDay() - weekday + 7) % 7;
     target = addDays(today, -difference);
@@ -292,10 +293,7 @@ function getRelativeBoundary(
   return getWeekdayBoundary(value, now);
 }
 
-function getDateBoundary(
-  value: string,
-  now = new Date(),
-): DateBoundaryResult {
+function getDateBoundary(value: string, now = new Date()): DateBoundaryResult {
   const relative = getRelativeBoundary(value, now);
 
   if (relative) return relative;
@@ -454,4 +452,3 @@ export function searchBookmarks(
     error: null,
   };
 }
-

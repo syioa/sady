@@ -1,13 +1,13 @@
+import { EditorView } from "@codemirror/view";
 import { createEffect, createSignal, onSettled, Show } from "solid-js";
 
 import AppearanceSettings from "./components/AppearanceSettings/appearance_settings";
 import BookmarkForm from "./components/BookmarkForm/bookmark_form";
 import Bookmarks from "./components/Bookmarks/bookmarks";
+import Search from "./components/Search/search";
 import Spaces, { SpaceSwitcher, useSpaces } from "./components/Spaces/spaces";
 import ThemeToggle from "./components/ThemeToggle/theme_toggle";
 import Toast from "./components/Toast/toast";
-import { EditorView } from "@codemirror/view";
-import Search from "./components/Search/search";
 import type { Bookmark } from "./utils/db";
 import { addBookmark, deleteBookmark, getBookmarks } from "./utils/db";
 import { searchBookmarks } from "./utils/search";
@@ -180,93 +180,90 @@ function AppContent() {
 
   onSettled(() => {
     function handleKeyDown(event: KeyboardEvent) {
-  if (
-    event.ctrlKey ||
-    event.metaKey ||
-    event.altKey ||
-    event.isComposing ||
-    event.repeat
-  ) {
-    return;
-  }
+      if (
+        event.ctrlKey ||
+        event.metaKey ||
+        event.altKey ||
+        event.isComposing ||
+        event.repeat
+      ) {
+        return;
+      }
 
-  const target = event.target;
+      const target = event.target;
 
-  const isEditable =
-    target instanceof HTMLElement &&
-    (target.matches("input, textarea, select") || target.isContentEditable);
+      const isEditable =
+        target instanceof HTMLElement &&
+        (target.matches("input, textarea, select") || target.isContentEditable);
 
-  // Escape should blur search or exit selection mode.
-if (event.key === "Escape") {
-  if (
-    searchEditor &&
-    target === searchEditor.contentDOM
-  ) {
-    event.preventDefault();
-    searchEditor.contentDOM.blur();
-    return;
-  }
+      // Escape should blur search or exit selection mode.
+      if (event.key === "Escape") {
+        if (searchEditor && target === searchEditor.contentDOM) {
+          event.preventDefault();
+          searchEditor.contentDOM.blur();
+          return;
+        }
 
-  if (selectionMode()) {
-    event.preventDefault();
-    exitSelectionMode();
-  }
+        if (selectionMode()) {
+          event.preventDefault();
+          exitSelectionMode();
+        }
 
-  return;
-}
+        return;
+      }
 
-  // Don't trigger shortcuts while editing other fields.
-  if (isEditable) return;
+      // Don't trigger shortcuts while editing other fields.
+      if (isEditable) return;
 
-  if (event.key === "/" && !selectionMode()) {
-    event.preventDefault();
-    searchEditor?.focus();
-    return;
-  }
+      if (event.key === "/" && !selectionMode()) {
+        event.preventDefault();
+        searchEditor?.focus();
+        return;
+      }
 
-  if (!selectionMode()) {
-    const key = event.key.toLowerCase();
+      if (!selectionMode()) {
+        const key = event.key.toLowerCase();
 
-    if (key === "a") {
+        if (key === "a") {
+          event.preventDefault();
+          setAddFormFocusRequest((current) => current + 1);
+          return;
+        }
+
+        if (key === "d") {
+          event.preventDefault();
+          enterSelectionMode("delete");
+          return;
+        }
+
+        if (key === "c") {
+          event.preventDefault();
+          enterSelectionMode("copy");
+        }
+
+        return;
+      }
+
+      if (event.key === "Backspace") {
+        event.preventDefault();
+        setSelectionInput((current) => current.slice(0, -1));
+        return;
+      }
+
+      const key = event.key.toLowerCase();
+
+      if (!ACTION_KEYS.includes(key)) return;
+
       event.preventDefault();
-      setAddFormFocusRequest((current) => current + 1);
-      return;
+
+      const next = selectionInput() + key;
+
+      if (next.length === 2) {
+        void handleSelection(next);
+      } else {
+        setSelectionInput(next);
+      }
     }
-
-    if (key === "d") {
-      event.preventDefault();
-      enterSelectionMode("delete");
-      return;
-    }
-
-    if (key === "c") {
-      event.preventDefault();
-      enterSelectionMode("copy");
-    }
-
-    return;
-  }
-
-  if (event.key === "Backspace") {
-    event.preventDefault();
-    setSelectionInput((current) => current.slice(0, -1));
-    return;
-  }
-
-  const key = event.key.toLowerCase();
-
-  if (!ACTION_KEYS.includes(key)) return;
-
-  event.preventDefault();
-
-  const next = selectionInput() + key;
-
-  if (next.length === 2) {
-    void handleSelection(next);
-  } else {
-    setSelectionInput(next);
-  }
-}
 
     window.addEventListener("keydown", handleKeyDown);
 
@@ -415,21 +412,21 @@ if (event.key === "Escape") {
         </a>
 
         <Search
-  value={searchQuery()}
-  existingTags={[
-    ...new Set(bookmarks().flatMap((bookmark) => bookmark.tags)),
-  ]}
-  onChange={(value) => {
-    if (selectionMode()) {
-      exitSelectionMode();
-    }
+          value={searchQuery()}
+          existingTags={[
+            ...new Set(bookmarks().flatMap((bookmark) => bookmark.tags)),
+          ]}
+          onChange={(value) => {
+            if (selectionMode()) {
+              exitSelectionMode();
+            }
 
-    setSearchQuery(value);
-  }}
-  onReady={(view) => {
-    searchEditor = view;
-  }}
-/>
+            setSearchQuery(value);
+          }}
+          onReady={(view) => {
+            searchEditor = view;
+          }}
+        />
 
         <div class="header-actions">
           <SpaceSwitcher />

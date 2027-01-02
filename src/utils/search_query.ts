@@ -20,12 +20,7 @@ type Token =
   | { type: "and" | "or" | "left" | "right" };
 
 export type SearchTokenKind =
-  | "text"
-  | "tag"
-  | "operator"
-  | "filter-name"
-  | "filter-value"
-  | "parenthesis";
+  "text" | "tag" | "operator" | "filter-name" | "filter-value" | "parenthesis";
 
 export interface SearchTokenRange {
   type: SearchTokenKind;
@@ -327,4 +322,3 @@ export type ParseResult =
 export function parseSearchQuery(query: string): ParseResult {
   return new Parser(tokenize(query)).parse();
 }
-
