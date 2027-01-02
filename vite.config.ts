@@ -7,4 +7,5 @@ export default defineConfig({
     apply: "serve",
   },
   plugins: [solid()],
+  base: './',
 });
