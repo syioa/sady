@@ -1,5 +1,6 @@
 import { createEffect, createSignal, onSettled, Show } from "solid-js";
 
+import Toast from "./components/Toast/toast";
 import AppearanceSettings from "./components/AppearanceSettings/appearance_settings";
 import BookmarkForm from "./components/BookmarkForm/bookmark_form";
 import Bookmarks from "./components/Bookmarks/bookmarks";
@@ -61,7 +62,14 @@ function AppContent() {
 
   const [searchQuery, setSearchQuery] = createSignal("");
 
-  var filteredBookmarks = () => searchBookmarks(bookmarks(), searchQuery()).bookmarks;
+  const [searchError, setSearchError] = createSignal<string | null>(null);
+
+  const searchResult = () => searchBookmarks(bookmarks(), searchQuery());
+  var filteredBookmarks = () => searchResult().bookmarks;
+
+  createEffect(() => searchResult(), (result) => {
+    setSearchError(result.error);
+  });
 
   //#region bookmark selection modes
 
@@ -442,6 +450,10 @@ function AppContent() {
 
         <Show when={selectionError()}>
           <p class="form-error">{selectionError()}</p>
+        </Show>
+
+        <Show when={searchError()}>
+          <Toast message={searchError()!} onDismiss={() => setSearchError(null)} />
         </Show>
       </section>
     </main>
