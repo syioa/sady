@@ -19,13 +19,9 @@ type Token =
     }
   | { type: "and" | "or" | "left" | "right" };
 
-export type ParseResult =
-  | { success: true; expression: SearchExpression | null }
-  | { success: false; error: string };
-
 function tokenize(query: string): Token[] {
   const pattern =
-    /\s+|AND\b|OR\b|\(|\)|#[\p{L}\p{N}_-]+|(?:created|after|before):[^\s()]+|[^\s()]+/gu;
+    /\s+|AND\b|OR\b|\(|\)|#[\p{L}\p{N}_-]+|(?:created|after|before):[^\s()]+|[^\s()]+/giu;
 
   const tokens: Token[] = [];
 
@@ -34,7 +30,7 @@ function tokenize(query: string): Token[] {
 
     if (/^\s+$/u.test(value)) continue;
 
-    if (value === "AND" || value === "OR") {
+    if (/^(AND|OR)$/iu.test(value)) {
       tokens.push({ type: value.toLowerCase() as "and" | "or" });
       continue;
     }
@@ -254,10 +250,14 @@ function tokenToSearchExpression(token: Token): SearchExpression {
     };
   }
 
-  // This should not be reached because operators are handled in parsePrimary.
   return { type: "text", value: "" };
 }
+
+export type ParseResult =
+  | { success: true; expression: SearchExpression | null }
+  | { success: false; error: string };
 
 export function parseSearchQuery(query: string): ParseResult {
   return new Parser(tokenize(query)).parse();
 }
+
