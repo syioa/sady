@@ -19,6 +19,73 @@ type Token =
     }
   | { type: "and" | "or" | "left" | "right" };
 
+export type SearchTokenKind =
+  | "text"
+  | "tag"
+  | "operator"
+  | "filter-name"
+  | "filter-value"
+  | "parenthesis";
+
+export interface SearchTokenRange {
+  type: SearchTokenKind;
+  from: number;
+  to: number;
+}
+
+export function getSearchTokenRanges(query: string): SearchTokenRange[] {
+  const pattern =
+    /\s+|AND\b|OR\b|\(|\)|#[\p{L}\p{N}_-]+|(?:created|after|before):[^\s()]+|[^\s()]+/giu;
+
+  const ranges: SearchTokenRange[] = [];
+
+  for (const match of query.matchAll(pattern)) {
+    const value = match[0];
+    const from = match.index;
+
+    if (/^\s+$/u.test(value)) continue;
+
+    if (/^(AND|OR)$/iu.test(value)) {
+      ranges.push({ type: "operator", from, to: from + value.length });
+      continue;
+    }
+
+    if (value === "(" || value === ")") {
+      ranges.push({ type: "parenthesis", from, to: from + 1 });
+      continue;
+    }
+
+    if (value.startsWith("#")) {
+      ranges.push({ type: "tag", from, to: from + value.length });
+      continue;
+    }
+
+    const filter = /^(created|after|before):(.+)$/iu.exec(value);
+
+    if (filter) {
+      const nameLength = filter[1].length;
+
+      ranges.push({
+        type: "filter-name",
+        from,
+        to: from + nameLength + 1,
+      });
+
+      ranges.push({
+        type: "filter-value",
+        from: from + nameLength + 1,
+        to: from + value.length,
+      });
+
+      continue;
+    }
+
+    ranges.push({ type: "text", from, to: from + value.length });
+  }
+
+  return ranges;
+}
+
 function tokenize(query: string): Token[] {
   const pattern =
     /\s+|AND\b|OR\b|\(|\)|#[\p{L}\p{N}_-]+|(?:created|after|before):[^\s()]+|[^\s()]+/giu;

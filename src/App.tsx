@@ -6,6 +6,8 @@ import Bookmarks from "./components/Bookmarks/bookmarks";
 import Spaces, { SpaceSwitcher, useSpaces } from "./components/Spaces/spaces";
 import ThemeToggle from "./components/ThemeToggle/theme_toggle";
 import Toast from "./components/Toast/toast";
+import { EditorView } from "@codemirror/view";
+import Search from "./components/Search/search";
 import type { Bookmark } from "./utils/db";
 import { addBookmark, deleteBookmark, getBookmarks } from "./utils/db";
 import { searchBookmarks } from "./utils/search";
@@ -64,7 +66,7 @@ function AppContent() {
 
   const [searchError, setSearchError] = createSignal<string | null>(null);
 
-  let searchInput!: HTMLInputElement;
+  let searchEditor: EditorView | undefined;
 
   const searchResult = () => searchBookmarks(bookmarks(), searchQuery());
   var filteredBookmarks = () => searchResult().bookmarks;
@@ -195,27 +197,30 @@ function AppContent() {
     (target.matches("input, textarea, select") || target.isContentEditable);
 
   // Escape should blur search or exit selection mode.
-  if (event.key === "Escape") {
-    if (target === searchInput) {
-      event.preventDefault();
-      searchInput.blur();
-      return;
-    }
-
-    if (selectionMode()) {
-      event.preventDefault();
-      exitSelectionMode();
-    }
-
+if (event.key === "Escape") {
+  if (
+    searchEditor &&
+    target === searchEditor.contentDOM
+  ) {
+    event.preventDefault();
+    searchEditor.contentDOM.blur();
     return;
   }
+
+  if (selectionMode()) {
+    event.preventDefault();
+    exitSelectionMode();
+  }
+
+  return;
+}
 
   // Don't trigger shortcuts while editing other fields.
   if (isEditable) return;
 
   if (event.key === "/" && !selectionMode()) {
     event.preventDefault();
-    searchInput.focus();
+    searchEditor?.focus();
     return;
   }
 
@@ -409,22 +414,22 @@ function AppContent() {
           sady<span>.</span>
         </a>
 
-        <div class="header-search">
-          <input
-            ref={(el) => {searchInput = el}}
-            type="search"
-            placeholder="Search bookmarks..."
-            aria-label="Search bookmarks"
-            value={searchQuery()}
-            onInput={(event) => {
-              if (selectionMode()) {
-                exitSelectionMode();
-              }
+        <Search
+  value={searchQuery()}
+  existingTags={[
+    ...new Set(bookmarks().flatMap((bookmark) => bookmark.tags)),
+  ]}
+  onChange={(value) => {
+    if (selectionMode()) {
+      exitSelectionMode();
+    }
 
-              setSearchQuery(event.currentTarget.value);
-            }}
-          />
-        </div>
+    setSearchQuery(value);
+  }}
+  onReady={(view) => {
+    searchEditor = view;
+  }}
+/>
 
         <div class="header-actions">
           <SpaceSwitcher />
