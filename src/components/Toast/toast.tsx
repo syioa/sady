@@ -22,9 +22,6 @@ export default function Toast({
         <SVG_AlertTriangleFilled width="1.2em" height="1.2em" />
       </span>
       {message}
-      <button class="toast-close" onClick={onDismiss} aria-label="Dismiss">
-        ×
-      </button>
     </div>
   );
 }
