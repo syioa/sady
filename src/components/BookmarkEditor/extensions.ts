@@ -5,9 +5,9 @@ import {
 import type { Extension } from "@codemirror/state";
 import {
   Decoration,
+  type DecorationSet,
   EditorView,
   ViewPlugin,
-  type DecorationSet,
   type ViewUpdate,
 } from "@codemirror/view";
 
@@ -174,9 +174,7 @@ function isInsideUrl(line: string, cursor: number): boolean {
   return false;
 }
 
-function tagAutocomplete(
-  getTags: () => readonly string[],
-) {
+function tagAutocomplete(getTags: () => readonly string[]) {
   return autocompletion({
     activateOnTyping: true,
     override: [
@@ -198,9 +196,11 @@ function tagAutocomplete(
           return null;
         }
 
-        const tags = [...new Set(
-          getTags().map((tag) => tag.replace(/^#/, "").toLowerCase()),
-        )].filter(Boolean);
+        const tags = [
+          ...new Set(
+            getTags().map((tag) => tag.replace(/^#/, "").toLowerCase()),
+          ),
+        ].filter(Boolean);
 
         if (tags.length === 0) return null;
 
@@ -220,9 +220,5 @@ function tagAutocomplete(
 export function bookmarkEditorExtensions(
   getTags: () => readonly string[] = () => [],
 ): Extension {
-  return [
-    formattingExtension,
-    tagAutocomplete(getTags),
-  ];
+  return [formattingExtension, tagAutocomplete(getTags)];
 }
-

@@ -1,8 +1,5 @@
 import type { Bookmark } from "./db";
-import {
-  parseSearchQuery,
-  type SearchExpression,
-} from "./search_query";
+import { parseSearchQuery, type SearchExpression } from "./search_query";
 
 interface SearchField {
   value: string;
@@ -27,10 +24,7 @@ type DateBoundaryResult =
 function levenshteinDistance(a: string, b: string): number {
   if (Math.abs(a.length - b.length) > 2) return 3;
 
-  let previous = Array.from(
-    { length: b.length + 1 },
-    (_, index) => index,
-  );
+  let previous = Array.from({ length: b.length + 1 }, (_, index) => index);
 
   for (let i = 1; i <= a.length; i++) {
     const current = [i];
@@ -58,9 +52,7 @@ function getTermScore(term: string, field: SearchField): number {
     return (
       field.weight +
       (position === 0 ? 20 : 0) +
-      (position > 0 && !/[\p{L}\p{N}]/u.test(value[position - 1])
-        ? 10
-        : 0)
+      (position > 0 && !/[\p{L}\p{N}]/u.test(value[position - 1]) ? 10 : 0)
     );
   }
 
@@ -79,20 +71,14 @@ function getTermScore(term: string, field: SearchField): number {
     const distance = levenshteinDistance(term, word);
 
     if (distance > 0 && distance <= maxDistance) {
-      bestScore = Math.max(
-        bestScore,
-        field.weight * 0.6 - distance * 8,
-      );
+      bestScore = Math.max(bestScore, field.weight * 0.6 - distance * 8);
     }
   }
 
   return bestScore;
 }
 
-function getBookmarkScore(
-  bookmark: Bookmark,
-  query: string,
-): number | null {
+function getBookmarkScore(bookmark: Bookmark, query: string): number | null {
   const fields: SearchField[] = [
     { value: bookmark.title.toLowerCase(), weight: 100 },
     { value: bookmark.tags.join(" ").toLowerCase(), weight: 85 },

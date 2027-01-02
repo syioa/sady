@@ -67,10 +67,7 @@ function tokenize(query: string): Token[] {
     if (filter) {
       tokens.push({
         type: "filter",
-        operator: filter[1].toLowerCase() as
-          | "created"
-          | "after"
-          | "before",
+        operator: filter[1].toLowerCase() as "created" | "after" | "before",
         value: filter[2].toLowerCase(),
       });
       continue;
