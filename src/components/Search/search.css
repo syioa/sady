@@ -73,23 +73,89 @@
   color: var(--text);
 }
 
-/* Autocomplete */
+/* Autocomplete popup */
 
-.header-search .cm-tooltip {
+.header-search .cm-tooltip-autocomplete {
+  min-width: 180px;
+  max-width: 280px;
+  padding: 5px;
+  overflow: hidden;
+
   color: var(--text);
-  background: var(--surface0);
-  border: 1px solid var(--surface1);
+  background: var(--mantle);
+  border: 1px solid var(--surface0);
   border-radius: var(--radius);
-  box-shadow: 0 4px 16px rgb(0 0 0 / 10%);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
 }
 
-.header-search .cm-tooltip-autocomplete ul li {
-  padding: 5px 10px;
+.header-search .cm-tooltip-autocomplete ul {
+  max-height: 200px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+
+  font-family: monospace;
+  font-size: 13px;
+  list-style: none;
 }
 
-.header-search .cm-tooltip-autocomplete ul li[aria-selected] {
-  color: var(--text);
+.header-search .cm-tooltip-autocomplete li {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 6px 10px;
+  border-radius: calc(var(--radius) * 0.6);
+
+  cursor: pointer;
+  transition: background 100ms ease;
+}
+
+.header-search .cm-tooltip-autocomplete li:hover {
+  background: var(--surface0);
+}
+
+.header-search .cm-tooltip-autocomplete li[aria-selected="true"] {
+  color: var(--accent);
   background: var(--surface1);
+}
+
+.header-search .cm-completionLabel {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.header-search .cm-completionMatchedText {
+  color: var(--mauve);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.header-search .cm-completionDetail {
+  margin-left: 12px;
+  color: var(--subtext0);
+  font-size: 12px;
+  font-style: normal;
+}
+
+.header-search .cm-tooltip-autocomplete li[aria-selected="true"] .cm-completionDetail {
+  color: var(--subtext1);
+}
+
+.header-search .cm-completionIcon {
+  display: none;
+}
+
+/* Autocomplete scrollbar */
+
+.header-search .cm-tooltip-autocomplete::-webkit-scrollbar,
+.header-search .cm-tooltip-autocomplete ul::-webkit-scrollbar {
+  width: 5px;
+}
+
+.header-search .cm-tooltip-autocomplete::-webkit-scrollbar-thumb,
+.header-search .cm-tooltip-autocomplete ul::-webkit-scrollbar-thumb {
+  background: var(--surface1);
+  border-radius: 999px;
 }
 
 @media (max-width: 700px) {

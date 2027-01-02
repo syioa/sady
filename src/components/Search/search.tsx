@@ -55,45 +55,90 @@ const syntaxHighlighting = ViewPlugin.fromClass(
   },
 );
 
-function tagAutocomplete(getTags: () => readonly string[]): Extension {
-  return autocompletion({
-    activateOnTyping: true,
-    override: [
-      (context: CompletionContext) => {
-        const match = context.matchBefore(/#[\p{L}\p{N}_-]*/u);
+const DATE_COMPLETIONS = [
+  { label: "today", detail: "Today" },
+  { label: "yesterday", detail: "Yesterday" },
+  { label: "this-week", detail: "Current week" },
+  { label: "last-week", detail: "Previous week" },
+  { label: "this-month", detail: "Current month" },
+  { label: "last-month", detail: "Previous month" },
+  { label: "this-year", detail: "Current year" },
+  { label: "last-year", detail: "Previous year" },
+  { label: "last-24h", detail: "Previous 24 hours" },
+  { label: "last-48h", detail: "Previous 48 hours" },
+  { label: "last-7d", detail: "Previous 7 days" },
+  { label: "last-30d", detail: "Previous 30 days" },
+  { label: "last-90d", detail: "Previous 90 days" },
+  { label: "last-6m", detail: "Previous 6 months" },
+  { label: "last-12m", detail: "Previous 12 months" },
+];
 
-        if (!match) return null;
+function dateCompletion(context: CompletionContext) {
+  const match = context.matchBefore(/(?:created|after|before):[\w-]*/u);
 
-        // Only complete tags at the beginning of a token.
-        const previousCharacter = context.state.doc.sliceString(
-          Math.max(0, match.from - 1),
-          match.from,
-        );
+  if (!match) return null;
 
-        if (previousCharacter && !/[\s(]/u.test(previousCharacter)) {
-          return null;
-        }
+  const previousCharacter = context.state.doc.sliceString(
+    Math.max(0, match.from - 1),
+    match.from,
+  );
 
-        const tags = [
-          ...new Set(
-            getTags().map((tag) => tag.replace(/^#/, "").toLowerCase()),
-          ),
-        ].filter(Boolean);
+  if (previousCharacter && !/[\s(]/u.test(previousCharacter)) {
+    return null;
+  }
 
-        if (tags.length === 0) return null;
+  const separator = match.text.indexOf(":");
+  const operator = match.text.slice(0, separator);
 
-        return {
-          from: match.from,
-          options: tags.map((tag) => ({
-            label: `#${tag}`,
-            apply: `#${tag}`,
-            type: "keyword",
-          })),
-          validFor: /#[\p{L}\p{N}_-]*/u,
-        };
-      },
-    ],
-  });
+  if (!["created", "after", "before"].includes(operator)) {
+    return null;
+  }
+
+  return {
+    from: match.from + separator + 1,
+    options: DATE_COMPLETIONS.map(({ label, detail }) => ({
+      label,
+      detail,
+      type: "constant",
+    })),
+    validFor: /[\w-]*/u,
+  };
+}
+
+function tagCompletion(
+  context: CompletionContext,
+  getTags: () => readonly string[],
+) {
+  const match = context.matchBefore(/#[\p{L}\p{N}_-]*/u);
+
+  if (!match) return null;
+
+  const previousCharacter = context.state.doc.sliceString(
+    Math.max(0, match.from - 1),
+    match.from,
+  );
+
+  if (previousCharacter && !/[\s(]/u.test(previousCharacter)) {
+    return null;
+  }
+
+  const tags = [
+    ...new Set(
+      getTags().map((tag) => tag.replace(/^#/, "").toLowerCase()),
+    ),
+  ].filter(Boolean);
+
+  if (tags.length === 0) return null;
+
+  return {
+    from: match.from,
+    options: tags.map((tag) => ({
+      label: `#${tag}`,
+      apply: `#${tag}`,
+      type: "keyword",
+    })),
+    validFor: /#[\p{L}\p{N}_-]*/u,
+  };
 }
 
 export default function Search(props: SearchProps) {
@@ -102,7 +147,13 @@ export default function Search(props: SearchProps) {
 
   const extensions: Extension[] = [
     syntaxHighlighting,
-    tagAutocomplete(() => props.existingTags),
+    autocompletion({
+      activateOnTyping: true,
+      override: [
+        dateCompletion,
+        (context) => tagCompletion(context, () => props.existingTags),
+      ],
+    }),
     placeholder("Search bookmarks..."),
     EditorView.contentAttributes.of({
       "aria-label": "Search bookmarks",
@@ -116,7 +167,6 @@ export default function Search(props: SearchProps) {
     }),
   ];
 
-  // Keep the editor synchronized if the query is changed externally.
   createEffect(
     () => props.value,
     (value) => {
