@@ -64,6 +64,8 @@ function AppContent() {
 
   const [searchError, setSearchError] = createSignal<string | null>(null);
 
+  let searchInput!: HTMLInputElement;
+
   const searchResult = () => searchBookmarks(bookmarks(), searchQuery());
   var filteredBookmarks = () => searchResult().bookmarks;
 
@@ -176,74 +178,90 @@ function AppContent() {
 
   onSettled(() => {
     function handleKeyDown(event: KeyboardEvent) {
-      if (
-        event.ctrlKey ||
-        event.metaKey ||
-        event.altKey ||
-        event.isComposing ||
-        event.repeat
-      ) {
-        return;
-      }
+  if (
+    event.ctrlKey ||
+    event.metaKey ||
+    event.altKey ||
+    event.isComposing ||
+    event.repeat
+  ) {
+    return;
+  }
 
-      const target = event.target;
+  const target = event.target;
 
-      if (
-        target instanceof HTMLElement &&
-        (target.matches("input, textarea, select") || target.isContentEditable)
-      ) {
-        return;
-      }
+  const isEditable =
+    target instanceof HTMLElement &&
+    (target.matches("input, textarea, select") || target.isContentEditable);
 
-      if (!selectionMode()) {
-        const key = event.key.toLowerCase();
-
-        if (key === "a") {
-          event.preventDefault();
-          setAddFormFocusRequest((current) => current + 1);
-          return;
-        }
-
-        if (key === "d") {
-          event.preventDefault();
-          enterSelectionMode("delete");
-          return;
-        }
-
-        if (key === "c") {
-          event.preventDefault();
-          enterSelectionMode("copy");
-        }
-
-        return;
-      }
-
-      if (event.key === "Escape") {
-        event.preventDefault();
-        exitSelectionMode();
-        return;
-      }
-
-      if (event.key === "Backspace") {
-        event.preventDefault();
-        setSelectionInput((current) => current.slice(0, -1));
-        return;
-      }
-
-      const key = event.key.toLowerCase();
-
-      if (!ACTION_KEYS.includes(key)) return;
-
+  // Escape should blur search or exit selection mode.
+  if (event.key === "Escape") {
+    if (target === searchInput) {
       event.preventDefault();
-
-      const next = selectionInput() + key;
-
-      if (next.length === 2) {
-        void handleSelection(next);
-      } else {
-        setSelectionInput(next);
-      }
+      searchInput.blur();
+      return;
     }
+
+    if (selectionMode()) {
+      event.preventDefault();
+      exitSelectionMode();
+    }
+
+    return;
+  }
+
+  // Don't trigger shortcuts while editing other fields.
+  if (isEditable) return;
+
+  if (event.key === "/" && !selectionMode()) {
+    event.preventDefault();
+    searchInput.focus();
+    return;
+  }
+
+  if (!selectionMode()) {
+    const key = event.key.toLowerCase();
+
+    if (key === "a") {
+      event.preventDefault();
+      setAddFormFocusRequest((current) => current + 1);
+      return;
+    }
+
+    if (key === "d") {
+      event.preventDefault();
+      enterSelectionMode("delete");
+      return;
+    }
+
+    if (key === "c") {
+      event.preventDefault();
+      enterSelectionMode("copy");
+    }
+
+    return;
+  }
+
+  if (event.key === "Backspace") {
+    event.preventDefault();
+    setSelectionInput((current) => current.slice(0, -1));
+    return;
+  }
+
+  const key = event.key.toLowerCase();
+
+  if (!ACTION_KEYS.includes(key)) return;
+
+  event.preventDefault();
+
+  const next = selectionInput() + key;
+
+  if (next.length === 2) {
+    void handleSelection(next);
+  } else {
+    setSelectionInput(next);
+  }
+}
 
     window.addEventListener("keydown", handleKeyDown);
 
@@ -393,6 +411,7 @@ function AppContent() {
 
         <div class="header-search">
           <input
+            ref={(el) => {searchInput = el}}
             type="search"
             placeholder="Search bookmarks..."
             aria-label="Search bookmarks"
