@@ -11,7 +11,7 @@ skip_ci = "[skip ci]"
 skip_untracked = false
 pre_bump_hooks = [
     "bun run build",
-    "echo 'bumping from {{latest|0.0.0}} to {{version|0.0.1}}",
+    "echo 'bumping from {{latest|0.0.0}} to {{version|0.0.1}}'",
     "npm version {{version|0.0.1}} --no-git-tag-version"
 ]
 post_bump_hooks = []
