@@ -5,8 +5,10 @@ import BookmarkForm from "./components/BookmarkForm/bookmark_form";
 import Bookmarks from "./components/Bookmarks/bookmarks";
 import Spaces, { SpaceSwitcher, useSpaces } from "./components/Spaces/spaces";
 import ThemeToggle from "./components/ThemeToggle/theme_toggle";
+import Toast from "./components/Toast/toast";
 import type { Bookmark } from "./utils/db";
 import { addBookmark, deleteBookmark, getBookmarks } from "./utils/db";
+import { searchBookmarks } from "./utils/search";
 
 import "./App.css";
 import "./styles/bookmark.css";
@@ -58,12 +60,31 @@ function AppContent() {
 
   const [addFormFocusRequest, setAddFormFocusRequest] = createSignal(0);
 
+  const [searchQuery, setSearchQuery] = createSignal("");
+
+  const [searchError, setSearchError] = createSignal<string | null>(null);
+
+  let searchInput!: HTMLInputElement;
+
+  const searchResult = () => searchBookmarks(bookmarks(), searchQuery());
+  var filteredBookmarks = () => searchResult().bookmarks;
+
+  createEffect(
+    () => searchResult(),
+    (result) => {
+      setSearchError(result.error);
+    },
+  );
+
   //#region bookmark selection modes
 
-  const [selectionMode, setSelectionMode] =
-    createSignal<SelectionMode | null>(null);
-  const [selectionHints, setSelectionHints] =
-    createSignal<Map<string, string> | null>(null);
+  const [selectionMode, setSelectionMode] = createSignal<SelectionMode | null>(
+    null,
+  );
+  const [selectionHints, setSelectionHints] = createSignal<Map<
+    string,
+    string
+  > | null>(null);
   const [selectionInput, setSelectionInput] = createSignal("");
   const [selectionError, setSelectionError] = createSignal("");
 
@@ -113,9 +134,7 @@ function AppContent() {
 
     if (!mode || !hints) return;
 
-    const match = Array.from(hints.entries()).find(
-      ([, hint]) => hint === code,
-    );
+    const match = Array.from(hints.entries()).find(([, hint]) => hint === code);
 
     if (mode === "delete") {
       exitSelectionMode();
@@ -126,9 +145,7 @@ function AppContent() {
         await handleDelete(match[0]);
       } catch (error: unknown) {
         setSelectionError(
-          error instanceof Error
-            ? error.message
-            : "Unable to delete bookmark.",
+          error instanceof Error ? error.message : "Unable to delete bookmark.",
         );
       }
 
@@ -140,9 +157,7 @@ function AppContent() {
       return;
     }
 
-    const bookmark = bookmarks().find(
-      (item) => item.id === match[0],
-    );
+    const bookmark = bookmarks().find((item) => item.id === match[0]);
 
     if (!bookmark) {
       exitSelectionMode();
@@ -156,83 +171,97 @@ function AppContent() {
     } catch (error: unknown) {
       setSelectionInput("");
       setSelectionError(
-        error instanceof Error
-          ? error.message
-          : "Unable to copy bookmark URL.",
+        error instanceof Error ? error.message : "Unable to copy bookmark URL.",
       );
     }
   }
 
   onSettled(() => {
     function handleKeyDown(event: KeyboardEvent) {
-      if (
-        event.ctrlKey ||
-        event.metaKey ||
-        event.altKey ||
-        event.isComposing ||
-        event.repeat
-      ) {
-        return;
-      }
+  if (
+    event.ctrlKey ||
+    event.metaKey ||
+    event.altKey ||
+    event.isComposing ||
+    event.repeat
+  ) {
+    return;
+  }
 
-      const target = event.target;
+  const target = event.target;
 
-      if (
-        target instanceof HTMLElement &&
-        (target.matches("input, textarea, select") || target.isContentEditable)
-      ) {
-        return;
-      }
+  const isEditable =
+    target instanceof HTMLElement &&
+    (target.matches("input, textarea, select") || target.isContentEditable);
 
-      if (!selectionMode()) {
-        const key = event.key.toLowerCase();
-
-        if (key === "a") {
-          event.preventDefault();
-          setAddFormFocusRequest((current) => current + 1);
-          return;
-        }
-
-        if (key === "d") {
-          event.preventDefault();
-          enterSelectionMode("delete");
-          return;
-        }
-
-        if (key === "c") {
-          event.preventDefault();
-          enterSelectionMode("copy");
-        }
-
-        return;
-      }
-
-      if (event.key === "Escape") {
-        event.preventDefault();
-        exitSelectionMode();
-        return;
-      }
-
-      if (event.key === "Backspace") {
-        event.preventDefault();
-        setSelectionInput((current) => current.slice(0, -1));
-        return;
-      }
-
-      const key = event.key.toLowerCase();
-
-      if (!ACTION_KEYS.includes(key)) return;
-
+  // Escape should blur search or exit selection mode.
+  if (event.key === "Escape") {
+    if (target === searchInput) {
       event.preventDefault();
-
-      const next = selectionInput() + key;
-
-      if (next.length === 2) {
-        void handleSelection(next);
-      } else {
-        setSelectionInput(next);
-      }
+      searchInput.blur();
+      return;
     }
+
+    if (selectionMode()) {
+      event.preventDefault();
+      exitSelectionMode();
+    }
+
+    return;
+  }
+
+  // Don't trigger shortcuts while editing other fields.
+  if (isEditable) return;
+
+  if (event.key === "/" && !selectionMode()) {
+    event.preventDefault();
+    searchInput.focus();
+    return;
+  }
+
+  if (!selectionMode()) {
+    const key = event.key.toLowerCase();
+
+    if (key === "a") {
+      event.preventDefault();
+      setAddFormFocusRequest((current) => current + 1);
+      return;
+    }
+
+    if (key === "d") {
+      event.preventDefault();
+      enterSelectionMode("delete");
+      return;
+    }
+
+    if (key === "c") {
+      event.preventDefault();
+      enterSelectionMode("copy");
+    }
+
+    return;
+  }
+
+  if (event.key === "Backspace") {
+    event.preventDefault();
+    setSelectionInput((current) => current.slice(0, -1));
+    return;
+  }
+
+  const key = event.key.toLowerCase();
+
+  if (!ACTION_KEYS.includes(key)) return;
+
+  event.preventDefault();
+
+  const next = selectionInput() + key;
+
+  if (next.length === 2) {
+    void handleSelection(next);
+  } else {
+    setSelectionInput(next);
+  }
+}
 
     window.addEventListener("keydown", handleKeyDown);
 
@@ -380,6 +409,23 @@ function AppContent() {
           sady<span>.</span>
         </a>
 
+        <div class="header-search">
+          <input
+            ref={(el) => {searchInput = el}}
+            type="search"
+            placeholder="Search bookmarks..."
+            aria-label="Search bookmarks"
+            value={searchQuery()}
+            onInput={(event) => {
+              if (selectionMode()) {
+                exitSelectionMode();
+              }
+
+              setSearchQuery(event.currentTarget.value);
+            }}
+          />
+        </div>
+
         <div class="header-actions">
           <SpaceSwitcher />
           <ThemeToggle theme={theme} toggleTheme={toggleTheme} />
@@ -396,7 +442,7 @@ function AppContent() {
       <section class="bookmarks-section">
         <div class="section-heading">
           <h2>Bookmarks</h2>
-          <span class="bookmark-count">{bookmarks().length}</span>
+          <span class="bookmark-count">{filteredBookmarks().length}</span>
 
           <div class="section-actions">
             <BookmarkForm
@@ -416,7 +462,8 @@ function AppContent() {
           <Bookmarks
             loading={loading()}
             loadError={loadError()}
-            bookmarks={bookmarks()}
+            bookmarksLen={bookmarks().length}
+            filteredBookmarks={filteredBookmarks()}
             selectionHints={selectionHints()}
             selectionInput={selectionInput()}
             selectionMode={selectionMode()}
@@ -425,6 +472,13 @@ function AppContent() {
 
         <Show when={selectionError()}>
           <p class="form-error">{selectionError()}</p>
+        </Show>
+
+        <Show when={searchError()}>
+          <Toast
+            message={searchError()!}
+            onDismiss={() => setSearchError(null)}
+          />
         </Show>
       </section>
     </main>

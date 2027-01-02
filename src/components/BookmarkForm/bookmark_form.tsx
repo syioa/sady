@@ -1,7 +1,7 @@
 import { createEffect, createSignal, createUniqueId } from "solid-js";
 
-import BookmarkEditor from "../BookmarkEditor/bookmark_editor";
 import { extractTags } from "../../utils/tags";
+import BookmarkEditor from "../BookmarkEditor/bookmark_editor";
 
 import "./bookmark_form.css";
 
