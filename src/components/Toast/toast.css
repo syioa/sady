@@ -1,9 +1,7 @@
 .toast {
   position: fixed;
   bottom: 1.5rem;
-  /* left: 100%; */
   right: 2%;
-  /* transform: translateX(-50%); */
   background: var(--surface0);
   color: var(--text);
   padding: 0.75rem 1rem;
